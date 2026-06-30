@@ -18,6 +18,9 @@ build/
 .claude/
 skills/
 
+# Streamlit config (keep for deployment)
+# .streamlit/ is NOT ignored — it contains app configuration
+
 # OS
 .DS_Store
 Thumbs.db
