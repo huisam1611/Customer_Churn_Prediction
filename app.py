@@ -20,7 +20,7 @@ warnings.filterwarnings("ignore")
 # ── Page configuration ──────────────────────────────────────────
 st.set_page_config(
     page_title="Customer Churn Prediction",
-    page_icon="📊",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -170,6 +170,7 @@ def train_models(_df):
 
 # ── Load everything ─────────────────────────────────────────────
 df = load_data()
+churn_rate = df["Churn"].mean()  # used across multiple pages
 artifacts = train_models(df)
 
 best_model = artifacts["model"]
@@ -183,16 +184,16 @@ num_features = artifacts["num_features"]
 models = artifacts["models"]
 
 # ── Sidebar navigation ──────────────────────────────────────────
-st.sidebar.title("📊 Churn Prediction Dashboard")
+st.sidebar.title(" Churn Prediction Dashboard")
 st.sidebar.markdown("---")
 page = st.sidebar.radio(
     "Navigate to:",
     [
-        "📋 Overview & KPIs",
-        "🔮 Churn Probability Calculator",
-        "📈 Feature Importance",
-        "👥 Customer Risk Segmentation",
-        "📊 Model Performance",
+        "Overview & KPIs",
+        "Churn Probability Calculator",
+        "Feature Importance",
+        "Customer Risk Segmentation",
+        "Model Performance",
     ],
 )
 
@@ -240,13 +241,11 @@ def predict_single(input_dict):
 # ==================================================================
 #  PAGE 1: Overview & KPIs
 # ==================================================================
-if page == "📋 Overview & KPIs":
-    st.title("📋 Customer Churn — Overview & KPIs")
-    st.markdown("---")
+if page == "Overview & KPIs":
+    st.title(" Customer Churn — Overview & KPIs")
 
     # KPI row
     total_customers = len(df)
-    churn_rate = df["Churn"].mean()
     monthly_revenue = df["MonthlyCharges"].sum()
     avg_monthly = df["MonthlyCharges"].mean()
     at_risk_count = int(
@@ -335,8 +334,8 @@ if page == "📋 Overview & KPIs":
 # ==================================================================
 #  PAGE 2: Churn Probability Calculator
 # ==================================================================
-elif page == "🔮 Churn Probability Calculator":
-    st.title("🔮 Churn Probability Calculator")
+elif page == "Churn Probability Calculator":
+    st.title("Churn Probability Calculator")
     st.markdown("Enter customer attributes to predict churn probability.")
 
     col1, col2, col3 = st.columns(3)
@@ -406,7 +405,7 @@ elif page == "🔮 Churn Probability Calculator":
 
     # Predict button
     st.markdown("---")
-    if st.button("🔍 Predict Churn Probability", type="primary", use_container_width=True):
+    if st.button("Predict Churn Probability", type="primary", use_container_width=True):
         input_data = {
             "gender": gender,
             "SeniorCitizen": senior,
@@ -473,14 +472,14 @@ elif page == "🔮 Churn Probability Calculator":
                 st.markdown("- Bundle additional services")
                 st.markdown("- Monitor engagement")
             else:
-                st.success(f"✅ Low Risk — Churn probability: {proba:.1%}")
+                st.success(f" Low Risk — Churn probability: {proba:.1%}")
                 st.markdown("Customer appears satisfied. Continue regular engagement.")
 
 # ==================================================================
 #  PAGE 3: Feature Importance
 # ==================================================================
-elif page == "📈 Feature Importance":
-    st.title("📈 Feature Importance — Top Churn Drivers")
+elif page == "Feature Importance":
+    st.title(" Feature Importance — Top Churn Drivers")
     st.markdown("Understanding which factors most strongly influence churn.")
 
     # Model selector
@@ -558,13 +557,13 @@ elif page == "📈 Feature Importance":
             row=row, col=col_pos,
         )
 
-    fig.update_layout(height=700, show_trendline=False, showlegend=False)
+    fig.update_layout(height=700, showlegend=False)
     st.plotly_chart(fig, use_container_width=True)
 
 # ==================================================================
 #  PAGE 4: Customer Risk Segmentation
 # ==================================================================
-elif page == "👥 Customer Risk Segmentation":
+elif page == "Customer Risk Segmentation":
     st.title("👥 Customer Risk Segmentation")
     st.markdown("Analyze customer segments and identify high-risk groups.")
 
@@ -686,8 +685,8 @@ elif page == "👥 Customer Risk Segmentation":
 # ==================================================================
 #  PAGE 5: Model Performance
 # ==================================================================
-elif page == "📊 Model Performance":
-    st.title("📊 Model Performance Comparison")
+elif page == "Model Performance":
+    st.title(" Model Performance Comparison")
     st.markdown("Comparing all four models across multiple evaluation metrics.")
 
     from sklearn.metrics import (
@@ -787,21 +786,10 @@ elif page == "📊 Model Performance":
     st.markdown("---")
     best_row = results_df.loc[best_name]
     st.success(
-        f"🏆 **Best Model: {best_name}** — "
+        f" **Best Model: {best_name}** — "
         f"ROC-AUC: {best_row['ROC-AUC']:.4f}, "
         f"F1 Score: {best_row['F1 Score']:.4f}"
     )
 
 # ── Footer ───────────────────────────────────────────────────────
 st.sidebar.markdown("---")
-st.sidebar.markdown("""
-**About This Dashboard**
-
-Built with Streamlit, scikit-learn,
-XGBoost, and LightGBM.
-
-Data: Telco Customer Churn (Kaggle)
-
----
-*© 2026 Customer Churn Prediction Project*
-""")

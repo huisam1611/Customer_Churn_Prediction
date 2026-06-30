@@ -10,4 +10,7 @@ gatherUsageStats = false
 enableXsrfProtection = true
 
 [client]
-toolbarMode = "minimal"
+toolbarMode = "auto"
+
+[development]
+showSidebarNavigation = true
