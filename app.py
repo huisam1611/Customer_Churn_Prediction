@@ -1,10 +1,3 @@
-"""
-Customer Churn Prediction — Streamlit Dashboard
-================================================
-Interactive dashboard for exploring churn predictions, feature importance,
-customer risk segmentation, and KPI metrics.
-"""
-
 import streamlit as st
 import pandas as pd
 import numpy as np
