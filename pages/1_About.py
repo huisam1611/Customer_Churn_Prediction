@@ -5,6 +5,8 @@ st.set_page_config(page_title="About This Project")
 
 # ── Sidebar Navigation ─────────────────────────────────────────
 st.sidebar.title("Navigation Menu")
+# Streamlit auto-generates IDs based on the header text: 
+# Lowercase, spaces become hyphens, special characters (like &) are removed.
 st.sidebar.markdown("""
 - [Project Overview](#project-overview)
 - [Technologies Used](#technologies-used)
@@ -13,10 +15,9 @@ st.sidebar.markdown("""
 - [Dashboard Pages](#dashboard-pages)
 - [How It Works](#how-it-works)
 - [Business Use Case](#business-use-case)
-""", unsafe_allow_html=True)
+""")
 
 # ── Project Overview ──────────────────────────────────────────
-st.markdown('<div id="project-overview"></div>', unsafe_allow_html=True)
 st.header("Project Overview")
 st.write("""
 This is an end-to-end **Customer Churn Prediction** application built to help businesses
@@ -35,8 +36,7 @@ individual customers and segments them into risk tiers.
 st.markdown("---")
 
 # ── Technologies Used ─────────────────────────────────────────
-st.markdown('<div id="technologies-used"></div>', unsafe_allow_html=True)
-st.header("Machine Learning & Technologies Used")
+st.header("Technologies Used")
 
 col1, col2 = st.columns(2)
 
@@ -67,7 +67,6 @@ st.write("""
 st.markdown("---")
 
 # ── Dataset Information ───────────────────────────────────────
-st.markdown('<div id="dataset-information"></div>', unsafe_allow_html=True)
 st.header("Dataset Information")
 
 st.subheader("Source")
@@ -135,7 +134,6 @@ To improve model performance, the following features were created from the raw d
 st.markdown("---")
 
 # ── Models ────────────────────────────────────────────────────
-st.markdown('<div id="models-compared"></div>', unsafe_allow_html=True)
 st.header("Models Compared")
 st.write("""
 Four classification models are trained and evaluated on the same train/test split
@@ -153,7 +151,6 @@ ROC-AUC score on the test set.
 st.markdown("---")
 
 # ── Dashboard Features ────────────────────────────────────────
-st.markdown('<div id="dashboard-pages"></div>', unsafe_allow_html=True)
 st.header("Dashboard Pages")
 
 st.markdown("""
@@ -169,7 +166,6 @@ st.markdown("""
 st.markdown("---")
 
 # ── How It Works ──────────────────────────────────────────────
-st.markdown('<div id="how-it-works"></div>', unsafe_allow_html=True)
 st.header("How It Works")
 
 st.subheader("1. Data Preprocessing")
@@ -211,7 +207,6 @@ When a user submits customer details in the **Churn Probability Calculator**:
 st.markdown("---")
 
 # ── Business Use Case ─────────────────────────────────────────
-st.markdown('<div id="business-use-case"></div>', unsafe_allow_html=True)
 st.header("Business Use Case")
 st.write("""
 Customer churn (attrition) is one of the biggest challenges for subscription-based
@@ -225,4 +220,3 @@ This dashboard enables business teams to:
 - **Simulate retention scenarios** by exploring how different customer profiles affect churn risk
 - **Track model performance** to ensure predictions remain reliable over time
 """)
-
