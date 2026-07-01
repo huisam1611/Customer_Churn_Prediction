@@ -19,6 +19,12 @@ generate_notebook.py
 .claude/
 skills/
 
+#skills/
+AGENTS.md
+
+#Prompt
+prompt.txt
+
 # Streamlit config (keep for deployment)
 # .streamlit/ is NOT ignored — it contains app configuration
 
@@ -29,3 +35,8 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+business_report.md
+
+# Dataset (loaded from URL at runtime)
+dataset/
