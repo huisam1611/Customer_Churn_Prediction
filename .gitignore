@@ -7,6 +7,7 @@ build/
 
 # Jupyter
 .ipynb_checkpoints/
+generate_notebook.py
 
 # Generated PNGs from notebook
 *.png
