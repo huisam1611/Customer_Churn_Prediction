@@ -2,7 +2,7 @@
 
 预测客户是否会在下个月内流失，并识别影响流失的最重要因素。
 
-**数据集：** Telco Customer Churn（Kaggle）
+**数据集：** Telco Customer Churn（Kaggle）https://www.kaggle.com/datasets/blastchar/telco-customer-churn
 **模型：** Logistic Regression、Random Forest、XGBoost、LightGBM
 
 ---

@@ -2,7 +2,7 @@
 
 Predict whether a customer will churn within the next month and identify the most important factors influencing churn.
 
-**Dataset:** Telco Customer Churn (Kaggle)
+**Dataset:** Telco Customer Churn (Kaggle) https://www.kaggle.com/datasets/blastchar/telco-customer-churn
 **Models:** Logistic Regression, Random Forest, XGBoost, LightGBM
 
 ---
