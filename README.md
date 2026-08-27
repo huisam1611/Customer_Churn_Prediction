@@ -27,7 +27,7 @@ Customer churn is one of the biggest challenges for subscription-based businesse
 
 1. **Understand** the key drivers of customer churn
 2. **Predict** which customers are at risk of leaving
-3. **Prescribe** actionable retention strategies
+3. **Frame** retention hypotheses for controlled testing
 
 The project covers the full ML lifecycle: data collection, cleaning, EDA, feature engineering, model development, evaluation, and deployment via an interactive dashboard.
 
@@ -39,8 +39,10 @@ The project covers the full ML lifecycle: data collection, cleaning, EDA, featur
 
 ```
 Customer_project/
-├── churn_prediction.ipynb    # Jupyter Notebook — full analysis & modeling
+├── churn_prediction.ipynb    # Historical exploratory notebook
 ├── app.py                    # Streamlit Dashboard — interactive predictions
+├── churn_model.py            # Shared cleaning, One-Hot pipelines, and scoring
+├── test_smoke.py             # Fast synthetic-data regression check
 ├── pages/1_About.py          # Dashboard methodology and dataset notes
 ├── .streamlit/config.toml    # Streamlit theme and security settings
 ├── README.md                 # This file
@@ -121,7 +123,7 @@ pip install -r requirements.txt
 | scikit-learn | ≥1.3.0 | ML modeling & preprocessing |
 | xgboost | ≥2.0.0 | Gradient boosting |
 | lightgbm | ≥4.0.0 | Gradient boosting |
-| streamlit | ≥1.28.0 | Interactive dashboard |
+| streamlit | ≥1.51.0 | Interactive dashboard |
 | plotly | ≥5.17.0 | Interactive visualizations |
 
 ---
@@ -130,7 +132,9 @@ pip install -r requirements.txt
 
 ### Jupyter Notebook
 
-Open and run the full analysis:
+The notebook records the original exploratory analysis. Its historical
+LabelEncoder model outputs are not the current dashboard results; the maintained
+One-Hot implementation lives in `churn_model.py`.
 
 ```bash
 jupyter notebook churn_prediction.ipynb
@@ -158,7 +162,7 @@ streamlit run app.py
 
 The dashboard includes:
 - **Overview & KPIs** — Churn rate, revenue metrics, distribution visualizations
-- **Churn Probability Calculator** — Input customer attributes, get real-time predictions
+- **Churn Risk Score** — Uncalibrated 0–100 score with illustrative demo bands
 - **Feature Importance** — Interactive charts of top churn drivers
 - **Customer Risk Segmentation** — High/Medium/Low risk distribution and profiles
 - **Model Performance** — ROC curves, confusion matrices, metric comparisons
@@ -191,6 +195,11 @@ Created 6 new features:
 - **HasMultipleLines** — Binary flag for multiple lines
 
 ### 4. Model Development
+Nominal categories are processed with `OneHotEncoder(handle_unknown="ignore")`.
+Each of the four estimators owns a fitted `ColumnTransformer` and estimator in a
+single scikit-learn `Pipeline`, so training, held-out evaluation, and one-row
+scoring use the same transformation path.
+
 Trained 4 models with class imbalance handling:
 
 | Model | Strategy | Hyperparameters |
@@ -213,18 +222,18 @@ Trained 4 models with class imbalance handling:
 
 | Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
 |-------|----------|-----------|--------|----------|---------|
-| Logistic Regression | 0.7395 | 0.5061 | **0.7807** | 0.6141 | **0.8450** |
-| Random Forest | **0.7693** | **0.5467** | 0.7674 | **0.6385** | 0.8429 |
-| XGBoost | 0.7551 | 0.5275 | 0.7433 | 0.6171 | 0.8375 |
-| LightGBM | 0.7601 | 0.5346 | 0.7433 | 0.6219 | 0.8380 |
+| Logistic Regression | 0.7417 | 0.5087 | **0.7834** | 0.6168 | **0.8464** |
+| Random Forest | 0.7651 | 0.5408 | 0.7620 | 0.6326 | 0.8430 |
+| XGBoost | 0.7644 | 0.5404 | 0.7513 | 0.6286 | 0.8374 |
+| LightGBM | **0.7672** | **0.5437** | 0.7647 | **0.6356** | 0.8386 |
 
 These are single stratified 80/20 split results with random seed 42. The
 calculator uses Logistic Regression as a fixed, interpretable demo model; the
 test set is not used to select the calculator model.
 
-![Model performance comparison](model_comparison.png)
-
-![Feature importance](feature_importance.png)
+The dashboard's `predict_proba` output is presented as an **uncalibrated risk
+score**, not a real-world probability. The 30/50 display bands are demo
+thresholds and the follow-up options have not been validated experimentally.
 
 ### Top 10 Churn Drivers
 
@@ -263,6 +272,18 @@ the assumptions require validation through controlled experiments.
 2. Calibrate probabilities and choose thresholds from business costs.
 3. Test retention hypotheses with controlled experiments.
 4. Add drift, fairness, and data-quality monitoring before real deployment.
+
+## Smoke Test
+
+Run the fast, offline regression check:
+
+```bash
+python test_smoke.py
+```
+
+It uses synthetic data to verify the 23-column input schema, four fitted
+pipelines, 50 transformed features, unknown-category handling, and a bounded
+single-customer risk score. It does not import Streamlit or download data.
 
 ## Limitations
 

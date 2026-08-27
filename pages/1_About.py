@@ -20,16 +20,16 @@ st.sidebar.markdown("""
 st.header("Project Overview")
 st.write("""
 This is an end-to-end **Customer Churn Prediction** application built to help businesses
-identify customers who are at risk of leaving. By analyzing customer demographics,
-service subscriptions, and billing patterns, the app predicts churn probability for
-individual customers and segments them into risk tiers.
+identify patterns associated with customer churn. By analyzing customer demographics,
+service subscriptions, and billing patterns, the app produces an uncalibrated risk score
+for individual customers and a separate rule-based demo segmentation.
 
 **Key Objectives:**
-- Predict churn probability for individual customers
+- Produce an uncalibrated churn risk score for individual customers
 - Identify the top drivers of customer churn
 - Segment customers into Low / Medium / High risk groups
 - Compare multiple ML models across key performance metrics
-- Provide actionable retention recommendations
+- Present unvalidated follow-up options for further testing
 """)
 
 st.markdown("---")
@@ -42,7 +42,7 @@ col1, col2 = st.columns(2)
 with col1:
     st.subheader("ML Frameworks")
     st.write("""
-    - **scikit-learn** — Data preprocessing (`LabelEncoder`, `StandardScaler`), model evaluation metrics, and the Logistic Regression classifier
+    - **scikit-learn** — `OneHotEncoder`, `ColumnTransformer`, `Pipeline`, evaluation metrics, and Logistic Regression
     - **XGBoost** — Gradient-boosted tree ensemble with `scale_pos_weight` to handle class imbalance
     - **LightGBM** — Lightweight gradient boosting with fast training and built-in class weighting
     """)
@@ -59,7 +59,7 @@ st.subheader("Data Processing & Utilities")
 st.write("""
 - **pandas** — Data loading, cleaning, feature engineering, and aggregation
 - **NumPy** — Numerical operations and array handling
-- **scikit-learn preprocessing** — `LabelEncoder` for categorical features, `StandardScaler` for numerical feature normalization
+- **scikit-learn preprocessing** — One-hot encoding for nominal categories and standardization for numerical features
 - **scikit-learn metrics** — Accuracy, Precision, Recall, F1 Score, ROC-AUC evaluation
 """)
 
@@ -145,7 +145,7 @@ than automatic model selection.
 | **Logistic Regression** | Linear classifier | Interpretable coefficients; provides direct feature-level insight |
 | **Random Forest** | Bagged tree ensemble (200 trees) | Robust to noise; handles non-linear relationships; `class_weight="balanced"` |
 | **XGBoost** | Gradient-boosted trees (200 rounds) | High predictive power; `scale_pos_weight` for imbalance handling |
-| **LightGBM** | Gradient-boosted trees (200 rounds) | Fast training; efficient with categorical features; `class_weight="balanced"` |
+| **LightGBM** | Gradient-boosted trees (200 rounds) | Fast training on the shared one-hot feature matrix; `class_weight="balanced"` |
 """)
 
 st.markdown("---")
@@ -157,7 +157,7 @@ st.markdown("""
 | Page | Description |
 |------|-------------|
 | **Overview & KPIs** | High-level churn rate, revenue metrics, churn distribution by contract, tenure group, and spending category |
-| **Churn Probability Calculator** | Interactive form to input customer attributes and get a real-time churn risk prediction with a gauge visualization |
+| **Churn Risk Score** | Interactive form that returns an uncalibrated 0–100 score using illustrative 30/50 bands |
 | **Feature Importance** | Displays the top 15 most influential features driving churn, plus churn rate breakdowns by key categorical drivers |
 | **Customer Risk Segmentation** | Segments all customers into High / Medium / Low risk tiers using a rule-based scoring system, with heatmap analysis |
 | **Model Performance** | Side-by-side comparison of all four models across Accuracy, Precision, Recall, F1 Score, and ROC-AUC, including interactive ROC curves |
@@ -173,8 +173,9 @@ st.write("""
 - Missing values in `TotalCharges` are filled with 0 (new customers with no billing history)
 - `customerID` is dropped (unique identifier, not predictive)
 - `SeniorCitizen` is mapped from `{0, 1}` to `{"No", "Yes"}`
-- Categorical features are label-encoded for model compatibility
-- Numerical features (`tenure`, `MonthlyCharges`, `TotalCharges`, `AvgMonthlySpend`, `NumServices`) are standardized using `StandardScaler`
+- Nominal categories use `OneHotEncoder(handle_unknown="ignore")`
+- A fitted `ColumnTransformer` standardizes numerical features and passes binary features through
+- Each model owns its preprocessing and estimator in one scikit-learn `Pipeline`
 """)
 
 st.subheader("2. Model Training")
@@ -186,22 +187,21 @@ st.write("""
   - `scale_pos_weight` for XGBoost (computed as ratio of negative to positive samples)
 """)
 
-st.subheader("3. Model Selection")
+st.subheader("3. Model Reporting")
 st.write("""
-- Each model generates churn probability predictions on the test set
+- Each model generates scores and class predictions on the test set
 - ROC-AUC, recall, F1, precision, and accuracy are reported for comparison
 - Logistic Regression is the fixed calculator model because it is interpretable and achieved strong recall in this experiment
 """)
 
 st.subheader("4. Prediction Pipeline")
 st.write("""
-When a user submits customer details in the **Churn Probability Calculator**:
+When a user submits customer details in the **Churn Risk Score** page:
 1. Raw inputs are collected from the form
 2. Engineered features (`AvgMonthlySpend`, `NumServices`, `HasInternet`, `HasMultipleLines`) are computed
-3. Categorical values are encoded using the fitted `LabelEncoder`s
-4. Numerical values are standardized using the fitted `StandardScaler`
-5. Logistic Regression outputs a churn probability (0–100%)
-6. Results are displayed on a color-coded gauge with risk-based recommendations
+3. The fitted Pipeline one-hot encodes categories and standardizes numerical values
+4. Logistic Regression outputs an uncalibrated score displayed from 0 to 100
+5. The 30/50 demo bands and follow-up options are illustrative, not validated decisions
 """)
 
 st.markdown("---")
@@ -209,14 +209,13 @@ st.markdown("---")
 # ── Business Use Case ─────────────────────────────────────────
 st.header("Business Use Case")
 st.write("""
-Customer churn (attrition) is one of the biggest challenges for subscription-based
-businesses like telecom providers. Research shows that **acquiring a new customer
-can cost 5–25× more than retaining an existing one**.
+This portfolio prototype shows how an analyst can explore churn patterns and
+compare candidate classification models. It can support hypothesis generation,
+but it is not a live customer decision or monitoring system.
 
-This dashboard enables business teams to:
-- **Proactively identify** at-risk customers before they leave
-- **Prioritize retention efforts** on high-value, high-risk segments
-- **Understand churn drivers** to inform product and pricing decisions
-- **Simulate retention scenarios** by exploring how different customer profiles affect churn risk
-- **Track model performance** to ensure predictions remain reliable over time
+The dashboard can be used to:
+- Explore customer groups associated with observed churn
+- Compare four model families on one held-out split
+- Inspect model associations without claiming causal drivers
+- Frame retention ideas for controlled testing
 """)

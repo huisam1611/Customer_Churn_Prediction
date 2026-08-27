@@ -39,8 +39,10 @@
 
 ```
 Customer_project/
-├── churn_prediction.ipynb    # Jupyter Notebook — 完整分析与建模
+├── churn_prediction.ipynb    # 历史探索性分析 Notebook
 ├── app.py                    # Streamlit 仪表盘 — 交互式预测
+├── churn_model.py            # 共用清理、One-Hot Pipeline 及评分
+├── test_smoke.py             # 快速 synthetic-data 回归检查
 ├── pages/1_About.py          # 仪表盘方法与数据说明
 ├── .streamlit/config.toml    # Streamlit 主题及安全设置
 ├── README.md                 # 英文版说明文档
@@ -121,7 +123,7 @@ pip install -r requirements.txt
 | scikit-learn | ≥1.3.0 | 机器学习建模与预处理 |
 | xgboost | ≥2.0.0 | 梯度提升算法 |
 | lightgbm | ≥4.0.0 | 梯度提升算法 |
-| streamlit | ≥1.28.0 | 交互式仪表盘 |
+| streamlit | ≥1.51.0 | 交互式仪表盘 |
 | plotly | ≥5.17.0 | 交互式可视化 |
 
 ---
@@ -130,7 +132,8 @@ pip install -r requirements.txt
 
 ### Jupyter Notebook
 
-打开并运行完整分析：
+Notebook 保存原始探索分析，其 LabelEncoder 模型输出不是当前 dashboard
+结果；现行 One-Hot 实作位于 `churn_model.py`。
 
 ```bash
 jupyter notebook churn_prediction.ipynb
@@ -158,7 +161,7 @@ streamlit run app.py
 
 仪表盘包含以下模块：
 - **概览与关键指标（KPI）** — 流失率、收入指标、分布可视化图表
-- **流失概率计算器** — 输入客户属性，获取实时预测结果
+- **流失风险分数** — 未校准的 0–100 分数及示范分层
 - **特征重要性** — 流失驱动因素的交互式图表
 - **客户风险分层** — 高/中/低风险分布及客户画像
 - **模型性能** — ROC 曲线、混淆矩阵、各项指标对比
@@ -191,6 +194,10 @@ EDA 的关键发现：
 - **HasMultipleLines** — 是否开通多条线路的二值标记
 
 ### 4. 模型开发
+无序类别使用 `OneHotEncoder(handle_unknown="ignore")`。每个模型都以
+scikit-learn `Pipeline` 包含已拟合的 `ColumnTransformer` 和 estimator，
+确保训练、测试及单笔评分使用相同转换流程。
+
 针对类别不平衡问题，训练了 4 个模型：
 
 | 模型 | 处理策略 | 超参数 |
@@ -213,17 +220,16 @@ EDA 的关键发现：
 
 | 模型 | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
 |-------|----------|-----------|--------|----------|---------|
-| Logistic Regression | 0.7395 | 0.5061 | **0.7807** | 0.6141 | **0.8450** |
-| Random Forest | **0.7693** | **0.5467** | 0.7674 | **0.6385** | 0.8429 |
-| XGBoost | 0.7551 | 0.5275 | 0.7433 | 0.6171 | 0.8375 |
-| LightGBM | 0.7601 | 0.5346 | 0.7433 | 0.6219 | 0.8380 |
+| Logistic Regression | 0.7417 | 0.5087 | **0.7834** | 0.6168 | **0.8464** |
+| Random Forest | 0.7651 | 0.5408 | 0.7620 | 0.6326 | 0.8430 |
+| XGBoost | 0.7644 | 0.5404 | 0.7513 | 0.6286 | 0.8374 |
+| LightGBM | **0.7672** | **0.5437** | 0.7647 | **0.6356** | 0.8386 |
 
-以上结果来自 random seed 42 的单次分层 80/20 划分。流失概率计算器固定使用
+以上结果来自 random seed 42 的单次分层 80/20 划分。流失风险分数固定使用
 Logistic Regression，测试集不会用于自动选择计算器模型。
 
-![模型表现比较](model_comparison.png)
-
-![特征重要性](feature_importance.png)
+Dashboard 的 `predict_proba` 输出会显示为**未校准风险分数**，不是现实流失
+概率；30／50 是示范阈值，后续行动选项也未经过实验验证。
 
 ### 流失驱动因素 Top 10
 
@@ -260,6 +266,17 @@ $50，计算结果为 135% ROI。这不是实测商业成果，必须通过受�
 2. 校准预测概率，并按照业务成本选择阈值。
 3. 通过受控实验测试客户留存假设。
 4. 正式使用前加入漂移、公平性及数据质量监控。
+
+## Smoke Test
+
+执行快速、离线检查：
+
+```bash
+python test_smoke.py
+```
+
+测试使用 synthetic data 验证 23 个输入栏位、四条已拟合 Pipeline、50 个转换
+特征、未知类别处理及单笔风险分数范围；不会 import Streamlit 或下载数据。
 
 ## 限制
 
