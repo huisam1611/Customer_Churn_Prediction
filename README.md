@@ -16,7 +16,7 @@ Predict whether a customer will churn within the next month and identify the mos
 - [Usage](#usage)
 - [Methodology](#methodology)
 - [Results](#results)
-- [Business Recommendations](#business-recommendations)
+- [Business Hypotheses](#business-hypotheses)
 - [Next Steps](#next-steps)
 
 ---
@@ -165,7 +165,7 @@ The dashboard includes:
 - **Churn Risk Score** — Uncalibrated 0–100 score with illustrative demo bands
 - **Feature Importance** — Interactive charts of top churn drivers
 - **Customer Risk Segmentation** — High/Medium/Low risk distribution and profiles
-- **Model Performance** — ROC curves, confusion matrices, metric comparisons
+- **Model Performance** — ROC curves, metric tables, and visual comparisons
 
 ---
 
@@ -282,8 +282,9 @@ python test_smoke.py
 ```
 
 It uses synthetic data to verify the 23-column input schema, four fitted
-pipelines, 50 transformed features, unknown-category handling, and a bounded
-single-customer risk score. It does not import Streamlit or download data.
+pipelines, data-dependent transformed feature names, unknown-category handling,
+and a bounded single-customer risk score. It does not import Streamlit or
+download data.
 
 ## Limitations
 

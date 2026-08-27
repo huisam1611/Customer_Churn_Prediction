@@ -37,8 +37,8 @@ def load_data():
 
 
 @st.cache_resource
-def load_artifacts(_prepared_df):
-    return train_models(_prepared_df)
+def load_artifacts(prepared_df):
+    return train_models(prepared_df)
 
 
 df = load_data()
@@ -231,6 +231,10 @@ elif page == "Churn Risk Score":
 
     st.markdown("---")
     if st.button("Calculate Churn Risk Score", type="primary", width="stretch"):
+        if tenure == 0 and total > 0:
+            st.error("Total Charges must be $0 when tenure is 0 months.")
+            st.stop()
+
         input_data = {
             "gender": gender,
             "SeniorCitizen": senior,
