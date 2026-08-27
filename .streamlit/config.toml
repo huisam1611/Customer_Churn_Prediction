@@ -11,6 +11,3 @@ enableXsrfProtection = true
 
 [client]
 toolbarMode = "auto"
-
-[development]
-showSidebarNavigation = true

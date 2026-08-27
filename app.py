@@ -7,6 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import warnings
+from pathlib import Path
 
 warnings.filterwarnings("ignore")
 
@@ -21,11 +22,12 @@ st.set_page_config(
 # ── Caching: load & prep data once ──────────────────────────────
 @st.cache_data
 def load_data():
+    local_path = Path(__file__).parent / "dataset" / "Telco-Customer-Churn.csv"
     url = (
         "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/"
         "master/data/Telco-Customer-Churn.csv"
     )
-    df = pd.read_csv(url)
+    df = pd.read_csv(local_path if local_path.exists() else url)
 
     # Clean
     df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
@@ -71,7 +73,7 @@ def load_data():
 
 @st.cache_resource
 def train_models(_df):
-    """Train and return the best model + preprocessing artifacts."""
+    """Train the comparison models and return the fixed demo predictor."""
     from sklearn.model_selection import train_test_split
     from sklearn.preprocessing import LabelEncoder, StandardScaler
     from sklearn.linear_model import LogisticRegression
@@ -134,19 +136,11 @@ def train_models(_df):
     lgb_m.fit(X_train, y_train)
     models["LightGBM"] = lgb_m
 
-    # Select best model by ROC-AUC on test set
-    from sklearn.metrics import roc_auc_score
-
-    best_model = None
-    best_name = ""
-    best_auc = 0
-    for name, model in models.items():
-        proba = model.predict_proba(X_test)[:, 1]
-        auc = roc_auc_score(y_test, proba)
-        if auc > best_auc:
-            best_auc = auc
-            best_model = model
-            best_name = name
+    # Keep the held-out test set for reporting, not model selection. Logistic
+    # Regression is the fixed calculator model because it is interpretable and
+    # provides strong recall in this experiment.
+    best_name = "Logistic Regression"
+    best_model = models[best_name]
 
     return {
         "model": best_model,
@@ -258,7 +252,7 @@ if page == "Overview & KPIs":
     col1, col2, col3 = st.columns(3)
     col1.metric("Avg. Monthly Charge", f"${avg_monthly:.2f}")
     col2.metric("Annual Revenue at Risk", f"${revenue_at_risk:,.0f}")
-    col3.metric("Best Model", best_name)
+    col3.metric("Calculator Model", best_name)
 
     st.markdown("---")
 

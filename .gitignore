@@ -11,6 +11,9 @@ generate_notebook.py
 
 # Generated PNGs from notebook
 *.png
+!churn_distribution.png
+!feature_importance.png
+!model_comparison.png
 
 # Streamlit
 .streamlit/secrets.toml

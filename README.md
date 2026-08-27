@@ -31,6 +31,8 @@ Customer churn is one of the biggest challenges for subscription-based businesse
 
 The project covers the full ML lifecycle: data collection, cleaning, EDA, feature engineering, model development, evaluation, and deployment via an interactive dashboard.
 
+![Customer churn distribution](churn_distribution.png)
+
 ---
 
 ## Project Structure
@@ -39,10 +41,12 @@ The project covers the full ML lifecycle: data collection, cleaning, EDA, featur
 Customer_project/
 ├── churn_prediction.ipynb    # Jupyter Notebook — full analysis & modeling
 ├── app.py                    # Streamlit Dashboard — interactive predictions
-├── generate_notebook.py      # Script that generates the Jupyter Notebook
-├── business_report.md        # Detailed business report with recommendations
+├── pages/1_About.py          # Dashboard methodology and dataset notes
+├── .streamlit/config.toml    # Streamlit theme and security settings
 ├── README.md                 # This file
-└── requirements.txt          # Python dependencies
+├── README_CN.md              # Chinese documentation
+├── LICENSE                   # MIT licence for the project code
+└── requirements.txt          # Dashboard runtime dependencies
 ```
 
 ---
@@ -52,6 +56,10 @@ Customer_project/
 The **Telco Customer Churn** dataset contains information about a fictional telecommunications company with 7,043 customers.
 
 **Source:** [Kaggle — Telco Customer Churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+
+Place the Kaggle CSV at `dataset/Telco-Customer-Churn.csv` to use it locally.
+If that ignored local file is absent, the dashboard loads the public IBM GitHub
+copy at runtime. The dataset is not redistributed in this repository.
 
 ### Features
 
@@ -115,8 +123,6 @@ pip install -r requirements.txt
 | lightgbm | ≥4.0.0 | Gradient boosting |
 | streamlit | ≥1.28.0 | Interactive dashboard |
 | plotly | ≥5.17.0 | Interactive visualizations |
-| nbformat | ≥5.9.0 | Jupyter Notebook generation |
-| ipykernel | ≥6.25.0 | Jupyter kernel |
 
 ---
 
@@ -156,12 +162,6 @@ The dashboard includes:
 - **Feature Importance** — Interactive charts of top churn drivers
 - **Customer Risk Segmentation** — High/Medium/Low risk distribution and profiles
 - **Model Performance** — ROC curves, confusion matrices, metric comparisons
-
-### Regenerate the Notebook
-
-```bash
-python generate_notebook.py
-```
 
 ---
 
@@ -213,10 +213,18 @@ Trained 4 models with class imbalance handling:
 
 | Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
 |-------|----------|-----------|--------|----------|---------|
-| Logistic Regression | ~0.80 | ~0.65 | ~0.55 | ~0.60 | ~0.84 |
-| Random Forest | ~0.80 | ~0.64 | ~0.50 | ~0.56 | ~0.83 |
-| XGBoost | ~0.80 | ~0.64 | ~0.55 | ~0.59 | ~0.84 |
-| LightGBM | ~0.80 | ~0.65 | ~0.54 | ~0.59 | ~0.84 |
+| Logistic Regression | 0.7395 | 0.5061 | **0.7807** | 0.6141 | **0.8450** |
+| Random Forest | **0.7693** | **0.5467** | 0.7674 | **0.6385** | 0.8429 |
+| XGBoost | 0.7551 | 0.5275 | 0.7433 | 0.6171 | 0.8375 |
+| LightGBM | 0.7601 | 0.5346 | 0.7433 | 0.6219 | 0.8380 |
+
+These are single stratified 80/20 split results with random seed 42. The
+calculator uses Logistic Regression as a fixed, interpretable demo model; the
+test set is not used to select the calculator model.
+
+![Model performance comparison](model_comparison.png)
+
+![Feature importance](feature_importance.png)
 
 ### Top 10 Churn Drivers
 
@@ -233,36 +241,40 @@ Trained 4 models with class imbalance handling:
 
 ---
 
-## Business Recommendations
+## Business Hypotheses
 
-### High-Impact Actions (0-3 months)
-- **Annual contract incentives** for month-to-month customers → reduce churn by 15-20%
-- **Auto-pay discounts** ($3/month) for electronic check payers → reduce churn by 8-12%
-- **New customer onboarding program** for tenure < 6 months → reduce early churn by 10-15%
+The observational patterns suggest experiments rather than proven interventions:
 
-### Medium-Impact Actions (3-6 months)
-- Bundle pricing for single-service customers
-- Loyalty rewards program for >24-month tenure, high-CLV customers
-- Fiber service quality review
+- A/B test annual-contract incentives for month-to-month customers.
+- Test onboarding support for customers in their first six months.
+- Investigate service quality and pricing among fibre customers.
+- Measure whether autopay or service bundles improve retention.
 
-### Long-Term Strategy (6-12 months)
-- Deploy ML-based predictive intervention system
-- Introduce mid-tier plans for $50-80/month segment
-- Senior citizen loyalty plans
-
-### Revenue Impact
-A **20% reduction in churn** through targeted retention efforts is estimated to generate **200%+ ROI** on retention program costs.
+The notebook includes an illustrative scenario that assumes a 20% churn
+reduction and a $50 annual retention cost per targeted customer. Under those
+assumptions it produces a 135% ROI. This is not a measured business outcome;
+the assumptions require validation through controlled experiments.
 
 ---
 
 ## Next Steps
 
-1. **Deploy model as REST API** — Use FastAPI or Flask for production serving
-2. **Set up monthly retraining pipeline** — Automate data refresh and model updates
-3. **A/B test retention incentives** — Validate churn reduction assumptions
-4. **Integrate with CRM** — Push churn scores to customer success teams
-5. **Monitor model drift** — Track feature distributions and prediction quality over time
-6. **Expand to customer LTV prediction** — Combine churn probability with lifetime value
+1. Validate the model with cross-validation and a separate final holdout set.
+2. Calibrate probabilities and choose thresholds from business costs.
+3. Test retention hypotheses with controlled experiments.
+4. Add drift, fairness, and data-quality monitoring before real deployment.
+
+## Limitations
+
+This is a portfolio prototype trained on a fictional, static telecom dataset.
+It uses one train/test split, does not establish causal churn drivers, and has
+not been validated on live customers. Risk labels and suggested actions must
+not be used for real customer decisions without governance and further testing.
+
+## Licence
+
+The project code is released under the [MIT License](LICENSE). The Kaggle/IBM
+dataset remains subject to its own terms and is not covered by the code licence.
 
 ---
 

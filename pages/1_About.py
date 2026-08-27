@@ -135,9 +135,10 @@ st.markdown("---")
 # ── Models ────────────────────────────────────────────────────
 st.header("Models Compared")
 st.write("""
-Four classification models are trained and evaluated on the same train/test split
-(80/20, stratified). The **best model** is selected automatically based on
-ROC-AUC score on the test set.
+Four classification models are trained and evaluated on the same stratified
+80/20 split. The calculator uses **Logistic Regression** as a fixed,
+interpretable demo model; the held-out test set is used for reporting rather
+than automatic model selection.
 
 | Model | Type | Key Strengths |
 |-------|------|---------------|
@@ -188,8 +189,8 @@ st.write("""
 st.subheader("3. Model Selection")
 st.write("""
 - Each model generates churn probability predictions on the test set
-- **ROC-AUC** (Area Under the Receiver Operating Characteristic Curve) is used as the selection metric
-- The model with the highest ROC-AUC becomes the **best model** and is used for individual predictions in the calculator
+- ROC-AUC, recall, F1, precision, and accuracy are reported for comparison
+- Logistic Regression is the fixed calculator model because it is interpretable and achieved strong recall in this experiment
 """)
 
 st.subheader("4. Prediction Pipeline")
@@ -199,7 +200,7 @@ When a user submits customer details in the **Churn Probability Calculator**:
 2. Engineered features (`AvgMonthlySpend`, `NumServices`, `HasInternet`, `HasMultipleLines`) are computed
 3. Categorical values are encoded using the fitted `LabelEncoder`s
 4. Numerical values are standardized using the fitted `StandardScaler`
-5. The best model outputs a churn probability (0–100%)
+5. Logistic Regression outputs a churn probability (0–100%)
 6. Results are displayed on a color-coded gauge with risk-based recommendations
 """)
 
