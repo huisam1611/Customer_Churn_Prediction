@@ -47,7 +47,6 @@ Customer_project/
 ├── .streamlit/config.toml    # Streamlit theme and security settings
 ├── README.md                 # This file
 ├── README_CN.md              # Chinese documentation
-├── LICENSE                   # MIT licence for the project code
 └── requirements.txt          # Dashboard runtime dependencies
 ```
 
@@ -292,11 +291,6 @@ This is a portfolio prototype trained on a fictional, static telecom dataset.
 It uses one train/test split, does not establish causal churn drivers, and has
 not been validated on live customers. Risk labels and suggested actions must
 not be used for real customer decisions without governance and further testing.
-
-## Licence
-
-The project code is released under the [MIT License](LICENSE). The Kaggle/IBM
-dataset remains subject to its own terms and is not covered by the code licence.
 
 ---
 

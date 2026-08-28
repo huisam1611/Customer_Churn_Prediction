@@ -47,7 +47,6 @@ Customer_project/
 ├── .streamlit/config.toml    # Streamlit 主题及安全设置
 ├── README.md                 # 英文版说明文档
 ├── README_CN.md              # 中文版说明文档（本文件）
-├── LICENSE                   # 项目代码的 MIT 授权
 └── requirements.txt          # Python 依赖包
 ```
 
@@ -283,11 +282,6 @@ python test_smoke.py
 这是使用虚构、静态电信数据集制作的作品集原型。项目只使用一次训练／测试划分，
 不能证明因果关系，也没有在真实客户环境验证。在进一步测试和治理前，不应将风险标签
 或建议用于真实客户决策。
-
-## 授权
-
-项目代码采用 [MIT License](LICENSE)。Kaggle／IBM 数据集受其自身条款约束，
-不属于代码授权范围。
 
 ---
 
